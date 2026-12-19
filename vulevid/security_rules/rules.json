@@ -1,0 +1,4082 @@
+{
+  "rules": [
+    {
+      "id": "op-deref-star",
+      "kind": "operation",
+      "condition": {
+        "category": "invalid_deref"
+      },
+      "scope": {
+        "status": "core"
+      },
+      "source": "ISO C 6.5.3.2",
+      "detector": "SinkMatcher._detect_deref_patterns"
+    },
+    {
+      "id": "op-deref-arrow",
+      "kind": "operation",
+      "condition": {
+        "category": "invalid_deref"
+      },
+      "scope": {
+        "status": "core"
+      },
+      "source": "ISO C 6.5.3.2",
+      "detector": "SinkMatcher._detect_deref_patterns"
+    },
+    {
+      "id": "op-index",
+      "kind": "operation",
+      "condition": {
+        "category": "bounds_violation"
+      },
+      "scope": {
+        "status": "core"
+      },
+      "source": "ISO C 6.5.2.1, J.2",
+      "detector": "SinkMatcher._detect_deref_patterns"
+    },
+    {
+      "id": "op-index-base-null",
+      "kind": "operation",
+      "condition": {
+        "category": "invalid_deref"
+      },
+      "scope": {
+        "status": "core"
+      },
+      "source": "ISO C 6.5.2.1",
+      "detector": "struct_sink_v2._detect_deref_patterns_v2"
+    },
+    {
+      "id": "op-call-index-write",
+      "kind": "operation",
+      "condition": {
+        "category": "bounds_violation"
+      },
+      "scope": {
+        "status": "core"
+      },
+      "source": "ISO C++ [expr.ass]",
+      "detector": "SinkMatcher._detect_deref_patterns"
+    },
+    {
+      "id": "op-div",
+      "kind": "operation",
+      "condition": {
+        "category": "div_zero"
+      },
+      "scope": {
+        "status": "core"
+      },
+      "source": "ISO C 6.5.5p5",
+      "detector": "SinkMatcher._detect_div_zero_patterns"
+    },
+    {
+      "id": "op-delete",
+      "kind": "operation",
+      "condition": {
+        "category": "lifetime_violation"
+      },
+      "scope": {
+        "status": "core"
+      },
+      "source": "ISO C 6.2.4",
+      "detector": "SinkMatcher._detect_delete_expressions"
+    },
+    {
+      "id": "num-read-size",
+      "kind": "operation",
+      "condition": {
+        "category": "numeric"
+      },
+      "scope": {
+        "status": "core"
+      },
+      "source": "ISO C 6.5p5",
+      "detector": "NumericContractChecker._read_size_sink",
+      "operation": {
+        "apis": [
+          "fread",
+          "recv",
+          "recvfrom",
+          "read",
+          "pread",
+          "readv",
+          "preadv",
+          "preadv2",
+          "__getdelim",
+          "getdelim",
+          "getwdelim"
+        ]
+      }
+    },
+    {
+      "id": "num-alloc-size",
+      "kind": "operation",
+      "condition": {
+        "category": "numeric"
+      },
+      "scope": {
+        "status": "core"
+      },
+      "source": "ISO C 6.5p5",
+      "detector": "NumericContractChecker._alloc_sink"
+    },
+    {
+      "id": "num-arith",
+      "kind": "operation",
+      "condition": {
+        "category": "numeric"
+      },
+      "scope": {
+        "status": "core"
+      },
+      "source": "ISO C 6.5.7p3, 6.3.1.3",
+      "detector": "NumericContractChecker._add_arith_sink"
+    },
+    {
+      "id": "num-alloc-write",
+      "kind": "operation",
+      "condition": {
+        "category": "numeric"
+      },
+      "scope": {
+        "status": "core"
+      },
+      "source": "ISO C 6.5.2.1",
+      "detector": "NumericContractChecker._alloc_write_sink"
+    },
+    {
+      "id": "num-snprintf-size",
+      "kind": "operation",
+      "condition": {
+        "category": "numeric"
+      },
+      "scope": {
+        "status": "core"
+      },
+      "source": "ISO C 6.5p5",
+      "detector": "NumericContractChecker._snprintf_sink",
+      "operation": {
+        "apis": [
+          "snprintf",
+          "vsnprintf",
+          "swprintf",
+          "vswprintf",
+          "sprintf_s",
+          "vsprintf_s",
+          "swprintf_s",
+          "vswprintf_s",
+          "strncpy",
+          "wcsncpy",
+          "strxfrm",
+          "wcsxfrm",
+          "_strncpy_l",
+          "_wcsncpy_l",
+          "_mbsncpy",
+          "_mbsncpy_l",
+          "_strxfrm_l",
+          "wcsxfrm_l",
+          "_mbsnbcpy",
+          "stpncpy",
+          "strlcpy",
+          "__builtin___stpncpy_chk",
+          "__builtin___strncpy_chk",
+          "strcpy_s",
+          "wcscpy_s",
+          "_mbscpy_s"
+        ]
+      }
+    },
+    {
+      "id": "RtlCopyMemoryNonTemporal",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "RtlCopyMemoryNonTemporal"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memcpy(dest, src, num)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll MemcpyBA",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "memcpy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "memcpy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memcpy(dest, src, num)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll MemcpyBA",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "memmove",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "memmove"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memcpy(dest, src, num)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll MemcpyBA",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "mempcpy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "mempcpy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memcpy(dest, src, num)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll MemcpyBA",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "wmemcpy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "wmemcpy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memcpy(dest, src, num)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll MemcpyBA",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "wmemmove",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "wmemmove"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memcpy(dest, src, num)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll MemcpyBA",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "wmempcpy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "wmempcpy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memcpy(dest, src, num)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll MemcpyBA",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "bcopy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "bcopy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "bcopy(src, dest, num)"
+      },
+      "operands": {
+        "src_arg": 0,
+        "dst_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll BCopyBA",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "memccpy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "memccpy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memccpy(dest, src, c, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 3
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll MemccpyBA",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "_memicmp",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_memicmp"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memcmp(buf1, buf2, n) — out-of-bounds read"
+      },
+      "operands": {
+        "src_arg": 0,
+        "dst_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll MemcmpBA",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "_memicmp_l",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_memicmp_l"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memcmp(buf1, buf2, n) — out-of-bounds read"
+      },
+      "operands": {
+        "src_arg": 0,
+        "dst_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll MemcmpBA",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "memcmp",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "memcmp"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memcmp(buf1, buf2, n) — out-of-bounds read"
+      },
+      "operands": {
+        "src_arg": 0,
+        "dst_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll MemcmpBA",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "wmemcmp",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "wmemcmp"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memcmp(buf1, buf2, n) — out-of-bounds read"
+      },
+      "operands": {
+        "src_arg": 0,
+        "dst_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll MemcmpBA",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "memchr",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "memchr"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memchr(buf, c, n) — out-of-bounds read"
+      },
+      "operands": {
+        "src_arg": 0,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll MemchrBA",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "wmemchr",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "wmemchr"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memchr(buf, c, n) — out-of-bounds read"
+      },
+      "operands": {
+        "src_arg": 0,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll MemchrBA",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "_swab",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_swab"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "swab(from, to, n)"
+      },
+      "operands": {
+        "src_arg": 0,
+        "dst_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll SwabBA",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "swab",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "swab"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "swab(from, to, n)"
+      },
+      "operands": {
+        "src_arg": 0,
+        "dst_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll SwabBA",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "fread",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "fread"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "fread(dst, size, nmemb, stream) — total=size*nmemb"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1,
+        "count_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL BufferAccess.qll FreadBA",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "sprintf",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "sprintf"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "sprintf(dst, fmt, ...) — output length determined by fmt"
+      },
+      "operands": {
+        "dst_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll SprintfBW",
+      "severity": "critical",
+      "implicit_size": true
+    },
+    {
+      "id": "vsprintf",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "vsprintf"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "sprintf(dst, fmt, ...) — output length determined by fmt"
+      },
+      "operands": {
+        "dst_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll SprintfBW",
+      "severity": "critical",
+      "implicit_size": true
+    },
+    {
+      "id": "wsprintf",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "wsprintf"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "sprintf(dst, fmt, ...) — output length determined by fmt"
+      },
+      "operands": {
+        "dst_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll SprintfBW",
+      "severity": "critical",
+      "implicit_size": true
+    },
+    {
+      "id": "vwsprintf",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "vwsprintf"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "sprintf(dst, fmt, ...) — output length determined by fmt"
+      },
+      "operands": {
+        "dst_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll SprintfBW",
+      "severity": "critical",
+      "implicit_size": true
+    },
+    {
+      "id": "snprintf",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "snprintf"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "snprintf(dst, max, fmt, ...)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll SnprintfBW",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "vsnprintf",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "vsnprintf"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "snprintf(dst, max, fmt, ...)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll SnprintfBW",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "swprintf",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "swprintf"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "snprintf(dst, max, fmt, ...)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll SnprintfBW",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "vswprintf",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "vswprintf"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "snprintf(dst, max, fmt, ...)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll SnprintfBW",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "sprintf_s",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "sprintf_s"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "snprintf(dst, max, fmt, ...)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll SnprintfBW",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "vsprintf_s",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "vsprintf_s"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "snprintf(dst, max, fmt, ...)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll SnprintfBW",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "swprintf_s",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "swprintf_s"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "snprintf(dst, max, fmt, ...)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll SnprintfBW",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "vswprintf_s",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "vswprintf_s"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "snprintf(dst, max, fmt, ...)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll SnprintfBW",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "fgets",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "fgets"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "fgets(dst, max, stream)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll GetsBW",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "fgetws",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "fgetws"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "fgets(dst, max, stream)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll GetsBW",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "gets",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "gets"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "gets(dst) — no size limit"
+      },
+      "operands": {
+        "dst_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll GetsBW",
+      "severity": "critical",
+      "implicit_size": true
+    },
+    {
+      "id": "realpath",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "realpath"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "realpath(path, resolved) — bounded by PATH_MAX"
+      },
+      "operands": {
+        "dst_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL BufferWrite.qll RealpathBW",
+      "severity": "high",
+      "implicit_size": true
+    },
+    {
+      "id": "strcpy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "strcpy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strcpy(dst, src) — size=strlen(src)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": true
+    },
+    {
+      "id": "wcscpy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "wcscpy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strcpy(dst, src) — size=strlen(src)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": true
+    },
+    {
+      "id": "_mbscpy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_mbscpy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strcpy(dst, src) — size=strlen(src)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": true
+    },
+    {
+      "id": "stpcpy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "stpcpy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strcpy(dst, src) — size=strlen(src)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": true
+    },
+    {
+      "id": "__builtin___strcpy_chk",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "__builtin___strcpy_chk"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strcpy(dst, src) — size=strlen(src)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": true
+    },
+    {
+      "id": "__builtin___stpcpy_chk",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "__builtin___stpcpy_chk"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strcpy(dst, src) — size=strlen(src)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": true
+    },
+    {
+      "id": "strncpy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "strncpy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncpy(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "wcsncpy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "wcsncpy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncpy(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "strxfrm",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "strxfrm"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncpy(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "wcsxfrm",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "wcsxfrm"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncpy(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "_strncpy_l",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_strncpy_l"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncpy(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "_wcsncpy_l",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_wcsncpy_l"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncpy(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "_mbsncpy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_mbsncpy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncpy(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "_mbsncpy_l",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_mbsncpy_l"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncpy(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "_strxfrm_l",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_strxfrm_l"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncpy(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "wcsxfrm_l",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "wcsxfrm_l"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncpy(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "_mbsnbcpy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_mbsnbcpy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncpy(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "stpncpy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "stpncpy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncpy(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "strlcpy",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "strlcpy"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncpy(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "__builtin___stpncpy_chk",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "__builtin___stpncpy_chk"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncpy(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "__builtin___strncpy_chk",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "__builtin___strncpy_chk"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncpy(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "strcpy_s",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "strcpy_s"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strcpy_s(dst, n, src)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1,
+        "src_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "wcscpy_s",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "wcscpy_s"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strcpy_s(dst, n, src)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1,
+        "src_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "_mbscpy_s",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_mbscpy_s"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strcpy_s(dst, n, src)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1,
+        "src_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcpy.qll StrcpyFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "strcat",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "strcat"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strcat(dst, src) — size=strlen(dst)+strlen(src)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Strcat.qll StrcatFunction",
+      "severity": "critical",
+      "implicit_size": true
+    },
+    {
+      "id": "wcscat",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "wcscat"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strcat(dst, src) — size=strlen(dst)+strlen(src)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Strcat.qll StrcatFunction",
+      "severity": "critical",
+      "implicit_size": true
+    },
+    {
+      "id": "_mbscat",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_mbscat"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strcat(dst, src) — size=strlen(dst)+strlen(src)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Strcat.qll StrcatFunction",
+      "severity": "critical",
+      "implicit_size": true
+    },
+    {
+      "id": "__builtin___strcat_chk",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "__builtin___strcat_chk"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strcat(dst, src) — size=strlen(dst)+strlen(src)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Strcat.qll StrcatFunction",
+      "severity": "critical",
+      "implicit_size": true
+    },
+    {
+      "id": "strncat",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "strncat"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncat(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcat.qll StrcatFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "wcsncat",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "wcsncat"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncat(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcat.qll StrcatFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "_mbsncat",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_mbsncat"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncat(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcat.qll StrcatFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "_mbsncat_l",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_mbsncat_l"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncat(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcat.qll StrcatFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "_mbsnbcat",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_mbsnbcat"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncat(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcat.qll StrcatFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "_mbsnbcat_l",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_mbsnbcat_l"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncat(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcat.qll StrcatFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "__builtin___strncat_chk",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "__builtin___strncat_chk"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strncat(dst, src, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcat.qll StrcatFunction",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "strlcat",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "strlcat"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "strlcat(dst, src, dstsize)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Strcat.qll StrlcatFunction",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "memset",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "memset"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memset(dst, c, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Memset.qll MemsetFunctionModel",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "wmemset",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "wmemset"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memset(dst, c, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Memset.qll MemsetFunctionModel",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "__builtin_memset",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "__builtin_memset"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memset(dst, c, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Memset.qll MemsetFunctionModel",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "__builtin_memset_chk",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "__builtin_memset_chk"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memset(dst, c, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Memset.qll MemsetFunctionModel",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "__builtin___memset_chk",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "__builtin___memset_chk"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memset(dst, c, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Memset.qll MemsetFunctionModel",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "RtlZeroMemory",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "RtlZeroMemory"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memset(dst, c, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Memset.qll MemsetFunctionModel",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "RtlSecureZeroMemory",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "RtlSecureZeroMemory"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "memset(dst, c, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Memset.qll MemsetFunctionModel",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "bzero",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "bzero"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "bzero(dst, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Memset.qll MemsetFunctionModel",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "explicit_bzero",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "explicit_bzero"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "bzero(dst, n)"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Memset.qll MemsetFunctionModel",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "recv",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "recv"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "recv(fd, buf, len, flags) / read(fd, buf, count)"
+      },
+      "operands": {
+        "dst_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {
+        "exact_match_only": true
+      },
+      "source": "CodeQL Recv.qll Recv",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "recvfrom",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "recvfrom"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "recv(fd, buf, len, flags) / read(fd, buf, count)"
+      },
+      "operands": {
+        "dst_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Recv.qll Recv",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "read",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "read"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "recv(fd, buf, len, flags) / read(fd, buf, count)"
+      },
+      "operands": {
+        "dst_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {
+        "exact_only_strict": true
+      },
+      "source": "CodeQL Recv.qll Recv",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "pread",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "pread"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "recv(fd, buf, len, flags) / read(fd, buf, count)"
+      },
+      "operands": {
+        "dst_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Recv.qll Recv",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "readv",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "readv"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "recv(fd, buf, len, flags) / read(fd, buf, count)"
+      },
+      "operands": {
+        "dst_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {
+        "exact_match_only": true
+      },
+      "source": "CodeQL Recv.qll Recv",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "preadv",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "preadv"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "recv(fd, buf, len, flags) / read(fd, buf, count)"
+      },
+      "operands": {
+        "dst_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Recv.qll Recv",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "preadv2",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "preadv2"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "recv(fd, buf, len, flags) / read(fd, buf, count)"
+      },
+      "operands": {
+        "dst_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Recv.qll Recv",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "recvmsg",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "recvmsg"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "recvmsg(fd, msghdr*, flags) — no official size model"
+      },
+      "operands": {
+        "dst_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Recv.qll Recv",
+      "severity": "critical",
+      "implicit_size": false
+    },
+    {
+      "id": "send",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "send"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "write(fd, buf, count) — out-of-bounds read"
+      },
+      "operands": {
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {
+        "exact_match_only": true
+      },
+      "source": "CodeQL Send.qll Send",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "sendto",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "sendto"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "write(fd, buf, count) — out-of-bounds read"
+      },
+      "operands": {
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Send.qll Send",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "write",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "write"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "write(fd, buf, count) — out-of-bounds read"
+      },
+      "operands": {
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {
+        "exact_match_only": true
+      },
+      "source": "CodeQL Send.qll Send",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "writev",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "writev"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "write(fd, buf, count) — out-of-bounds read"
+      },
+      "operands": {
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {
+        "exact_match_only": true
+      },
+      "source": "CodeQL Send.qll Send",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "pwritev",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "pwritev"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "write(fd, buf, count) — out-of-bounds read"
+      },
+      "operands": {
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Send.qll Send",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "pwritev2",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "pwritev2"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "write(fd, buf, count) — out-of-bounds read"
+      },
+      "operands": {
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Send.qll Send",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "sendmsg",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "sendmsg"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "write(fd, buf, count) — out-of-bounds read"
+      },
+      "operands": {
+        "src_arg": 1,
+        "size_arg": 2
+      },
+      "scope": {},
+      "source": "CodeQL Send.qll Send",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "__getdelim",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "__getdelim"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "getdelim(&lineptr, &n, delim, stream) — dst and size are both dereference forms"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL GetDelim.qll GetDelimFunction",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "getdelim",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "getdelim"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "getdelim(&lineptr, &n, delim, stream) — dst and size are both dereference forms"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL GetDelim.qll GetDelimFunction",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "getwdelim",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "getwdelim"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "getdelim(&lineptr, &n, delim, stream) — dst and size are both dereference forms"
+      },
+      "operands": {
+        "dst_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL GetDelim.qll GetDelimFunction",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "_mbsdup",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_mbsdup"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {},
+      "scope": {},
+      "source": "CodeQL Strdup.qll StrdupFunction",
+      "severity": "medium",
+      "implicit_size": true
+    },
+    {
+      "id": "_strdup",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_strdup"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {},
+      "scope": {},
+      "source": "CodeQL Strdup.qll StrdupFunction",
+      "severity": "medium",
+      "implicit_size": true
+    },
+    {
+      "id": "_wcsdup",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_wcsdup"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {},
+      "scope": {},
+      "source": "CodeQL Strdup.qll StrdupFunction",
+      "severity": "medium",
+      "implicit_size": true
+    },
+    {
+      "id": "strdup",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "strdup"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {},
+      "scope": {},
+      "source": "CodeQL Strdup.qll StrdupFunction",
+      "severity": "medium",
+      "implicit_size": true
+    },
+    {
+      "id": "strdupa",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "strdupa"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {},
+      "scope": {},
+      "source": "CodeQL Strdup.qll StrdupFunction",
+      "severity": "medium",
+      "implicit_size": true
+    },
+    {
+      "id": "wcsdup",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "wcsdup"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {},
+      "scope": {},
+      "source": "CodeQL Strdup.qll StrdupFunction",
+      "severity": "medium",
+      "implicit_size": true
+    },
+    {
+      "id": "strndup",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "strndup"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Strdup.qll StrndupFunction",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "strndupa",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "strndupa"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Strdup.qll StrndupFunction",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "realloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "realloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Allocation.qll ReallocAllocationFunction",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "LocalReAlloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "LocalReAlloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Allocation.qll ReallocAllocationFunction",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "GlobalReAlloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "GlobalReAlloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Allocation.qll ReallocAllocationFunction",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "CoTaskMemRealloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "CoTaskMemRealloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Allocation.qll ReallocAllocationFunction",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "CRYPTO_realloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "CRYPTO_realloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Allocation.qll ReallocAllocationFunction",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "g_realloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "g_realloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Allocation.qll ReallocAllocationFunction",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "g_try_realloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "g_try_realloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0,
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL Allocation.qll ReallocAllocationFunction",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "HeapReAlloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "HeapReAlloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 2,
+        "size_arg": 3
+      },
+      "scope": {},
+      "source": "CodeQL Allocation.qll ReallocAllocationFunction",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "malloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "malloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.allocation.model.yml",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "alloca",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "alloca"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.allocation.model.yml",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "__builtin_alloca",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "__builtin_alloca"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.allocation.model.yml",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "_alloca",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_alloca"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.allocation.model.yml",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "_malloca",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "_malloca"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.allocation.model.yml",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "calloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "calloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 1,
+        "count_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.allocation.model.yml",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "aligned_alloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "aligned_alloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.allocation.model.yml",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "g_malloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "g_malloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Glibc.allocation.model.yml",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "g_try_malloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "g_try_malloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Glibc.allocation.model.yml",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "free",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "free"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {
+        "exact_match_only": true
+      },
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "CRYPTO_free",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "CRYPTO_free"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "CRYPTO_secure_free",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "CRYPTO_secure_free"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "g_free",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "g_free"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "ExFreePool",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "ExFreePool"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "ExFreePoolWithTag",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "ExFreePoolWithTag"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "ExDeleteTimer",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "ExDeleteTimer"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "IoFreeIrp",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "IoFreeIrp"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "IoFreeMdl",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "IoFreeMdl"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "IoFreeErrorLogEntry",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "IoFreeErrorLogEntry"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "IoFreeWorkItem",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "IoFreeWorkItem"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "MmFreeContiguousMemory",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "MmFreeContiguousMemory"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "MmFreeContiguousMemorySpecifyCache",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "MmFreeContiguousMemorySpecifyCache"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "MmFreeNonCachedMemory",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "MmFreeNonCachedMemory"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "MmFreeMappingAddress",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "MmFreeMappingAddress"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "MmFreePagesFromMdl",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "MmFreePagesFromMdl"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "MmUnmapReservedMapping",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "MmUnmapReservedMapping"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "MmUnmapLockedPages",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "MmUnmapLockedPages"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "NdisFreeGenericObject",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "NdisFreeGenericObject"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "NdisFreeMemory",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "NdisFreeMemory"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "NdisFreeMemoryWithTag",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "NdisFreeMemoryWithTag"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "NdisFreeMdl",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "NdisFreeMdl"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "NdisFreeNetBufferListPool",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "NdisFreeNetBufferListPool"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "NdisFreeNetBufferPool",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "NdisFreeNetBufferPool"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "LocalFree",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "LocalFree"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "GlobalFree",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "GlobalFree"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "VirtualFree",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "VirtualFree"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "CoTaskMemFree",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "CoTaskMemFree"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "SysFreeString",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "SysFreeString"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Std.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "pool_put",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "pool_put"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Bsd.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "pool_cache_put",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "pool_cache_put"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 1
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Bsd.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "kmem_free",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "kmem_free"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "CodeQL ext_models/Bsd.deallocation.model.yml",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "fwrite",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "fwrite"
+        ]
+      },
+      "condition": {
+        "category": "bounds_violation",
+        "text": "fwrite(ptr, size, nitems, stream) — total=size*nitems; out-of-bounds read"
+      },
+      "operands": {
+        "src_arg": 0,
+        "size_arg": 1,
+        "count_arg": 2
+      },
+      "scope": {},
+      "source": "ISO C/POSIX",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "kfree",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "kfree"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "Linux kernel-doc",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "delete",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "delete"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "C++ language expression",
+      "severity": "high",
+      "implicit_size": false
+    },
+    {
+      "id": "new",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "new"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 0
+      },
+      "scope": {
+        "exact_match_only": true
+      },
+      "source": "C++ language expression",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "kmalloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "kmalloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 0
+      },
+      "scope": {},
+      "source": "Linux kernel-doc",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "kzalloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "kzalloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 0
+      },
+      "scope": {},
+      "source": "Linux kernel-doc",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "kvzalloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "kvzalloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 0
+      },
+      "scope": {},
+      "source": "Linux kernel-doc",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "kvmalloc",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "kvmalloc"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "size_arg": 0
+      },
+      "scope": {},
+      "source": "Linux kernel-doc",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "kvfree",
+      "kind": "api",
+      "operation": {
+        "names": [
+          "kvfree"
+        ]
+      },
+      "condition": {
+        "category": "lifetime_violation",
+        "text": ""
+      },
+      "operands": {
+        "ptr_arg": 0
+      },
+      "scope": {},
+      "source": "Linux kernel-doc",
+      "severity": "medium",
+      "implicit_size": false
+    },
+    {
+      "id": "cpp/path-injection",
+      "kind": "contract",
+      "operation": {
+        "apis": [
+          "_fopen",
+          "_open",
+          "_wfopen",
+          "_wopen",
+          "basic_filebuf",
+          "basic_fstream",
+          "basic_ifstream",
+          "basic_ofstream",
+          "fopen",
+          "open"
+        ],
+        "prefixes": [
+          "CreateFile"
+        ]
+      },
+      "condition": {
+        "category": "CWE-022",
+        "text": "Uncontrolled data used in path expression — Accessing paths influenced by users can allow an * attacker to access unexpected resources."
+      },
+      "operands": {},
+      "scope": {},
+      "source": "CodeQL cpp/ql/src/Security/CWE/CWE-022/TaintedPath.ql",
+      "severity": "warning"
+    },
+    {
+      "id": "cpp/cleartext-storage-file",
+      "kind": "contract",
+      "operation": {
+        "apis": [
+          "_access",
+          "_access_s",
+          "_fsopen",
+          "_open",
+          "_waccess",
+          "_waccess_s",
+          "_wfopen",
+          "_wfsopen",
+          "_wopen",
+          "access",
+          "chmod",
+          "chown",
+          "fopen",
+          "fopen_s",
+          "freopen",
+          "fstat",
+          "lstat",
+          "open",
+          "remove",
+          "rename",
+          "rmdir",
+          "stat",
+          "stderr",
+          "stdin",
+          "stdout",
+          "unlink",
+          "wfopen_s"
+        ],
+        "prefixes": []
+      },
+      "condition": {
+        "category": "CWE-311",
+        "text": "Cleartext storage of sensitive information in file — Storing sensitive information in cleartext can expose it * to an attacker."
+      },
+      "operands": {},
+      "scope": {},
+      "source": "CodeQL cpp/ql/src/Security/CWE/CWE-311/CleartextFileWrite.ql",
+      "severity": "warning"
+    },
+    {
+      "id": "cpp/non-https-url",
+      "kind": "contract",
+      "operation": {
+        "apis": [
+          "ShellExecute",
+          "ShellExecuteA",
+          "ShellExecuteW",
+          "URLDownloadToCacheFile",
+          "URLDownloadToFile",
+          "X509_CRL_load_http",
+          "X509_load_http",
+          "curl_easy_setopt",
+          "getaddrinfo",
+          "gethostbyname",
+          "gethostbyname2",
+          "gethostbyname_r",
+          "getnameinfo",
+          "send",
+          "strcasestr",
+          "strstr",
+          "system"
+        ],
+        "prefixes": []
+      },
+      "condition": {
+        "category": "CWE-319",
+        "text": "Failure to use HTTPS URLs — Non-HTTPS connections can be intercepted by third parties."
+      },
+      "operands": {},
+      "scope": {},
+      "source": "CodeQL cpp/ql/src/Security/CWE/CWE-319/UseOfHttp.ql",
+      "severity": "warning"
+    },
+    {
+      "id": "cpp/weak-cryptographic-algorithm",
+      "kind": "contract",
+      "operation": {
+        "apis": [],
+        "prefixes": [],
+        "name_contains": [
+          "3DES",
+          "ARCFOUR",
+          "DES",
+          "DES3",
+          "MD5",
+          "RC2",
+          "RC4",
+          "RC5",
+          "SHA1",
+          "TRIPLE-DES"
+        ]
+      },
+      "condition": {
+        "category": "CWE-327",
+        "text": "Use of a broken or risky cryptographic algorithm — Using broken or weak cryptographic algorithms can allow * an attacker to compromise security."
+      },
+      "operands": {},
+      "scope": {},
+      "source": "CodeQL cpp/ql/src/Security/CWE/CWE-327/BrokenCryptoAlgorithm.ql",
+      "severity": "error"
+    },
+    {
+      "id": "cpp/toctou-race-condition",
+      "kind": "contract",
+      "operation": {
+        "apis": [
+          "_access",
+          "_access_s",
+          "_fsopen",
+          "_open",
+          "_waccess",
+          "_waccess_s",
+          "_wfopen",
+          "_wfsopen",
+          "_wopen",
+          "access",
+          "chmod",
+          "chown",
+          "fopen",
+          "fopen_s",
+          "freopen",
+          "fstat",
+          "lstat",
+          "open",
+          "remove",
+          "rename",
+          "rmdir",
+          "stat",
+          "unlink",
+          "wfopen_s"
+        ],
+        "prefixes": []
+      },
+      "condition": {
+        "category": "CWE-367",
+        "text": "Time-of-check time-of-use filesystem race condition — Separately checking the state of a file before operating * on it may allow an attacker to modify the file between * the two operations."
+      },
+      "operands": {},
+      "scope": {},
+      "source": "CodeQL cpp/ql/src/Security/CWE/CWE-367/TOCTOUFilesystemRace.ql",
+      "severity": "warning"
+    },
+    {
+      "id": "cpp/world-writable-file-creation",
+      "kind": "contract",
+      "operation": {
+        "apis": [
+          "_chmod",
+          "_wchmod",
+          "_wfopen",
+          "_wfopen_s",
+          "_wfsopen",
+          "chmod",
+          "creat",
+          "fchmod",
+          "fopen",
+          "fopen_s",
+          "fsopen"
+        ],
+        "prefixes": []
+      },
+      "condition": {
+        "category": "CWE-732",
+        "text": "File created without restricting permissions — Creating a file that is world-writable can allow an attacker to write to the file."
+      },
+      "operands": {},
+      "scope": {
+        "deterministic_check": {
+          "kind": "bits_set",
+          "apis": [
+            "chmod",
+            "fchmod"
+          ],
+          "arg": 1,
+          "mask": 2,
+          "radix": 8,
+          "violation_when": "set",
+          "note": "CodeQL: setsAnyBits(mode, UnixConstants::s_iwoth())"
+        }
+      },
+      "source": "CodeQL cpp/ql/src/Security/CWE/CWE-732/DoNotCreateWorldWritable.ql",
+      "severity": "warning"
+    },
+    {
+      "id": "CERT-MSC30-C",
+      "kind": "contract",
+      "operation": {
+        "apis": [
+          "rand",
+          "srand",
+          "random",
+          "srandom",
+          "random_r",
+          "srandom_r",
+          "drand48",
+          "lrand48",
+          "mrand48",
+          "erand48",
+          "nrand48"
+        ]
+      },
+      "condition": {
+        "category": "CERT",
+        "text": "Use of potentially dangerous function (weak PRNG) — Random values used for security purposes (keys, IVs, tokens, salts, nonces) MUST come from a cryptographically secure source; the rand() family is predictable."
+      },
+      "operands": {},
+      "scope": {},
+      "source": "SEI CERT C CERT-MSC30-C",
+      "severity": "warning"
+    },
+    {
+      "id": "CERT-ENV33-C",
+      "kind": "contract",
+      "operation": {
+        "apis": [
+          "system",
+          "popen"
+        ]
+      },
+      "condition": {
+        "category": "CERT",
+        "text": "Do not invoke the system() function — system() invokes a shell, making the command string an injection surface; use exec-family with explicit argv."
+      },
+      "operands": {},
+      "scope": {},
+      "source": "SEI CERT C CERT-ENV33-C",
+      "severity": "warning"
+    },
+    {
+      "id": "CERT-POS01-C",
+      "kind": "contract",
+      "operation": {
+        "apis": [
+          "open",
+          "openat"
+        ]
+      },
+      "condition": {
+        "category": "CERT",
+        "text": "Do not follow symbolic links when operating on files — Opening a path that may be a symlink while acting with privilege MUST use O_NOFOLLOW (or lstat/fstat verification) — otherwise an attacker can redirect the operation."
+      },
+      "operands": {},
+      "scope": {
+        "deterministic_check": {
+          "kind": "arg_contains",
+          "apis": [
+            "open"
+          ],
+          "arg": 1,
+          "needle": "O_NOFOLLOW",
+          "safe_when": "present"
+        }
+      },
+      "source": "SEI CERT C CERT-POS01-C",
+      "severity": "warning"
+    },
+    {
+      "id": "CERT-FIO06-C",
+      "kind": "contract",
+      "operation": {
+        "apis": [
+          "open",
+          "creat",
+          "mkdir",
+          "mkfifo",
+          "mknod",
+          "umask"
+        ]
+      },
+      "condition": {
+        "category": "CERT",
+        "text": "Create files with appropriate access permissions — Files/directories created with O_CREAT MUST specify an explicit restrictive mode (e.g. 0600); permissive creation modes and umask(0) produce files accessible to other users."
+      },
+      "operands": {},
+      "scope": {},
+      "source": "SEI CERT C CERT-FIO06-C",
+      "severity": "warning"
+    },
+    {
+      "id": "extended/tls-host-verification",
+      "kind": "contract",
+      "operation": {
+        "apis": [
+          "SSL_set_tlsext_host_name",
+          "SSL_connect",
+          "SSL_do_handshake",
+          "SSL_get_peer_certificate"
+        ]
+      },
+      "condition": {
+        "category": "CERT",
+        "text": "TLS hostname verification (extended form of CWE-295) — TLS peers MUST be authenticated: when SNI/hostname intent exists (SSL_set_tlsext_host_name), hostname verification (X509_VERIFY_PARAM_set1_host / SSL_set1_host) must follow and the verify result must be checked (X509_V_OK)."
+      },
+      "operands": {},
+      "scope": {
+        "deterministic_check": {
+          "kind": "coexist",
+          "anchor": "SSL_set_tlsext_host_name",
+          "expect_any": [
+            "X509_VERIFY_PARAM_set1_host",
+            "SSL_set1_host"
+          ],
+          "safe_when": "present"
+        }
+      },
+      "source": "OpenSSL documentation (SSL_set_tlsext_host_name, X509_VERIFY_PARAM_set1_host)",
+      "severity": "warning"
+    },
+    {
+      "id": "extended/fatal-assert-macro",
+      "kind": "contract",
+      "operation": {
+        "apis": [
+          "CHECK",
+          "CHECK_EQ",
+          "CHECK_NE",
+          "CHECK_LT",
+          "CHECK_GT",
+          "CHECK_LE",
+          "CHECK_GE",
+          "CHECK_NOTNULL",
+          "CHECK_STREQ",
+          "CHECK_STRNE",
+          "CHECK_STRCASEEQ",
+          "CHECK_STRCASENE",
+          "CHECK_DOUBLE_EQ",
+          "CHECK_NEAR",
+          "DCHECK",
+          "DCHECK_EQ",
+          "DCHECK_NE",
+          "DCHECK_LT",
+          "DCHECK_GT",
+          "DCHECK_LE",
+          "DCHECK_GE",
+          "DCHECK_NOTNULL",
+          "DCHECK_STREQ",
+          "DCHECK_STRNE",
+          "DCHECK_STRCASEEQ",
+          "DCHECK_STRCASENE",
+          "QCHECK",
+          "QCHECK_EQ",
+          "QCHECK_NE",
+          "QCHECK_LT",
+          "QCHECK_GT",
+          "QCHECK_LE",
+          "QCHECK_GE",
+          "TF_CHECK"
+        ]
+      },
+      "condition": {
+        "category": "CERT",
+        "text": "Fatal assertion macros: reachable failure is a DoS — Fatal assertion macros (glog/folly/TF, always-on): CHECK/CHECK_* abort the whole process when the condition evaluates false. Both directions matter at each site — HAZARD: if attacker-influenced input can make the condition false (a re-triggered event hitting CHECK(!state), e.g. a retransmitted/duplicated handshake message deriving the same key twice; or a malformed message violating a length/format expectation), the process dies: remotely reachable denial of service (CWE-617/754). GUARANTEE: once passed, the checked fact holds and call sites may rely on it without re-checking. DCHECK variants are debug-only under the standard glog convention (no-op under NDEBUG), but ecosystems differ: TensorFlow ships DCHECK active in its release builds and its security advisories count falsified DCHECK as a reachable crash/DoS."
+      },
+      "operands": {},
+      "scope": {},
+      "source": "glog and TensorFlow headers (CHECK/DCHECK macros)",
+      "severity": "warning"
+    },
+    {
+      "id": "extended/timing-side-channel",
+      "kind": "contract",
+      "operation": {
+        "apis": [
+          "memcmp",
+          "strncmp",
+          "strcmp"
+        ]
+      },
+      "condition": {
+        "category": "CERT",
+        "text": "Cryptographic comparison must be constant-time — Cryptographic digest/MAC/tag comparison MUST use a constant-time comparison function (crypto_memneq, CRYPTO_memcmp, timingsafe_memcmp). Plain memcmp/strncmp/strcmp short-circuits on the first differing byte — the execution time leaks how many leading bytes matched, enabling progressive byte-by-byte recovery of secret data (CWE-208). This rule applies when the comparison involves cryptographic material (digest output, HMAC, authentication tag, secret key); ordinary string/structure comparison is not affected."
+      },
+      "operands": {},
+      "scope": {},
+      "source": "CWE-208, RFC 7539",
+      "severity": "warning"
+    },
+    {
+      "id": "CERT-POS37-C",
+      "kind": "contract",
+      "operation": {
+        "apis": [
+          "setuid",
+          "seteuid",
+          "setreuid",
+          "setgid",
+          "setegid",
+          "setregid",
+          "setgroups",
+          "setresuid",
+          "setresgid"
+        ]
+      },
+      "condition": {
+        "category": "CERT",
+        "text": "Do not ignore the return value of privilege-dropping calls — Privilege-management calls return -1 on failure; an unchecked failure means privileges were not dropped."
+      },
+      "operands": {},
+      "scope": {},
+      "source": "SEI CERT C CERT-POS37-C",
+      "severity": "warning"
+    },
+    {
+      "id": "CERT-CON33-C",
+      "kind": "contract",
+      "operation": {
+        "apis": [
+          "rand",
+          "srand",
+          "getenv",
+          "setenv",
+          "unsetenv",
+          "strtok",
+          "strerror",
+          "localeconv",
+          "setlocale",
+          "asctime",
+          "ctime",
+          "gmtime",
+          "localtime"
+        ]
+      },
+      "condition": {
+        "category": "CERT",
+        "text": "Avoid race conditions with thread-unsafe functions — Library functions that are not thread-safe (C standard Appendix D) MUST NOT be used concurrently without external synchronization."
+      },
+      "operands": {},
+      "scope": {},
+      "source": "SEI CERT C CERT-CON33-C",
+      "severity": "warning"
+    },
+    {
+      "id": "POSIX-fwrite-source-read",
+      "kind": "contract",
+      "operation": {
+        "apis": [
+          "fwrite"
+        ]
+      },
+      "condition": {
+        "category": "CWE-125",
+        "text": "Out-of-bounds source read in fwrite — ISO C / POSIX fwrite(ptr, size, nitems, stream) reads up to size × nitems bytes from the buffer pointed to by ptr — size × nitems MUST NOT exceed the allocated capacity of that buffer, otherwise the read runs past its end (out-of-bounds read / information disclosure); the return value (number of complete elements written) must also be checked to detect partial writes."
+      },
+      "operands": {},
+      "scope": {},
+      "source": "ISO C/POSIX POSIX-fwrite-source-read",
+      "severity": "warning"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# Secrets and local artifacts
+.env
+.env.*
+!.env.example
+.venv/
+*.log
+*.pem
+*.key
+
+# Datasets, experiment results and local caches
+data/
+results/
+output/
+detect_responses*.jsonl
+workspace/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# Temporary files and backups
+*.bak
+*.tmp
+*.lock
